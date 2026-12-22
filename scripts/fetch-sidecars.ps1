@@ -20,9 +20,9 @@ $work = Join-Path $env:TEMP "lavoir-sidecars"
 
 $pins = [ordered]@{
     "yt-dlp" = @{
-        Version = "2026.07.04"
-        Url     = "https://github.com/yt-dlp/yt-dlp/releases/download/2026.07.04/yt-dlp.exe"
-        Sha256  = "52fe3c26dcf71fbdc85b528589020bb0b8e383155cfa81b64dd447bbe35e24b8"
+        Version = "2026.12.12"
+        Url     = "https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp.exe"
+        Sha256  = "4ecf269cf8d492df9a1e5c8b52658a2b531bb18cb7739045229707fa3d8c76b6"
         File    = "yt-dlp.exe"
     }
     "ffmpeg" = @{
