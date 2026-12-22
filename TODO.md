@@ -19,7 +19,7 @@ Un lavoir pour les médias : ce qui entre (fichier local ou lien) en ressort pro
 ## Phase 1 — Squelette
 
 - [x] `git init` + scaffold Tauri 2 / SvelteKit 5 / TS dans `C:\Users\linel\lavoir`
-- [x] `scripts/fetch-sidecars.ps1` : versions épinglées (yt-dlp 2026.07.04, ffmpeg gyan essentials 8.1.2, exiftool 13.59) + SHA256 officielles vérifiées + renommage au format sidecar Tauri ; binaires dans `.gitignore` ; sync `exiftool_files` vers target/ pour le dev
+- [x] `scripts/fetch-sidecars.ps1` : versions épinglées (yt-dlp 2026.12.12, ffmpeg gyan essentials 8.1.2, exiftool 13.59) + SHA256 officielles vérifiées + renommage au format sidecar Tauri ; binaires dans `.gitignore` ; sync `exiftool_files` vers target/ pour le dev
 - [x] Config Tauri : `externalBin` (4 moteurs), CSP stricte, NSIS seul, capabilities réduites à `core:default` (les plugins dialog/opener/notification seront ajoutés quand une phase les consomme), plugin single-instance
 - [x] Coquille UI : deux vues (Laver / Récupérer) + Réglages avec diagnostic fonctionnel des moteurs, navigation, thème sombre de base
 - [x] `PROJECT.md` du projet : conventions, règles no-trace, référence design, gestion des sidecars
@@ -66,7 +66,7 @@ Un lavoir pour les médias : ce qui entre (fichier local ou lien) en ressort pro
 - [x] Périmètre : contenu public ou accessible à son propre compte — pas de contournement d'auth, pas de DRM ; live et playlists hors périmètre v1
 - [x] Mise à jour yt-dlp : bouton `-U` dans les réglages + version affichée + opt-in « vérifier au démarrage » (off par défaut, résultat rangé dans un état lu à l'ouverture des réglages). Note : `-U` réécrit le binaire épinglé — attendu ; il échoue proprement dans Program Files (droits) → message dédié
 - [x] Vérifié E2E sur réseau réel (binaire épinglé, vidéo courte stable) : sonde (tous les champs parsés OK), téléchargement audio (lignes `LAVOIR` de progression + `ExtractAudio`/`MoveFiles` parsées, `.m4a` produit), lavage du vrai fichier (remux retire `Encoder: Lavf…` + handler `Metadata`, audio bit-à-bit), et chemin d'erreur (« Video unavailable » → « Contenu supprimé ou indisponible »). 3 tests Rust (parsing progression, humanisation, dedup) + `svelte-check` 0/0
-- [ ] Test de réalité par plateforme — **YouTube validé** ci-dessus ; reste TikTok, X, Reddit, Instagram (le plus dur), stories publiques Snap : à mener avec la matrice de la phase 7. Piste : affiner les format selectors si « best » ramène du webm là où mp4 conviendrait mieux (préférer `ext=mp4`/`ext=m4a` sans réencodage)
+- [ ] Test de réalité par plateforme — **YouTube, TikTok, X et Instagram validés le 2026-12-22** avec yt-dlp 2026.12.12 (téléchargement puis lavage, 0 résidu). yt-dlp 2026.07.04, embarqué dans la v1.1.2, échoue sur TikTok (« Unexpected response ») : l'utilisateur doit passer par la mise à jour des réglages. Reddit refuse sans compte (tester avec les cookies du navigateur). Reste les stories publiques Snap. Piste : affiner les format selectors si « best » ramène du webm là où mp4 conviendrait mieux (préférer `ext=mp4`/`ext=m4a` sans réencodage)
 
 ## Phase 5 — No-trace
 
@@ -90,12 +90,12 @@ Un lavoir pour les médias : ce qui entre (fichier local ou lien) en ressort pro
 - [x] **Vrai corpus validé (2026-07-08)** — harnais lancé sur `C:\Users\linel\Videos\ltest` : 2 vrais HEIC iPhone 15 Pro Max géotagués + 1 MOV géotagué à la prise + 1 JPEG, chacun **N→0** sensible (HEIC **33→0**, MOV **12→0**). **write HEIC enfin prouvé** : après lavage l'image reste intacte (3213×5712, HEVC) et le profil **Display P3 est préservé** — l'avertissement exiftool « ICC_Profile deleted. colors may be affected » est **transitoire** : le `-all=` le supprime puis `-tagsFromFile @ -ICC_Profile` le recopie (bloc ICC identique à l'original après lavage). Un MOV déjà lavé en app re-scanné **0→0** (recoupe le lavage in-app). Reproductible : `$env:LAVOIR_CORPUS="…"; cargo test corpus -- --nocapture`
   - Chemin de transfert (pour de futurs fichiers) : **ni Phone Link ni OneDrive**. Phone Link convertit (HEIC→JPG, HEVC→H.264) et retire le GPS ; OneDrive « fichiers à la demande » laisse des placeholders tronqués / extensions mélangées. Passer par iPhone en USB → Explorateur → DCIM (Réglages → Photos → « Vers Mac ou PC → Conserver les originaux ») ou iCloud.com → originaux. Et la localisation doit être **active à la prise**
 - [x] Tests Rust : janitor (`should_remove`), parsing de progression (`progress_parsing_handles_missing_fields`), sanitisation des noms (`output_path_names_and_avoids_collisions` côté lavage + `dedup_avoids_clobbering` côté téléchargement). `cargo test` **10/10 vert**, `svelte-check` 0/0
-- [ ] **Reste (réseau/matériel) : E2E réel** — un lien public **par plateforme** (YouTube validé phase 4 ; restent TikTok/X/Reddit/Instagram/Snap), une vidéo **> 2 Go**, un lot de 20 photos. Les chemins d'erreur (URL invalide, lien non supporté, contenu supprimé) sont déjà couverts par `humanize_maps_known_failures`
+- [ ] **Reste (réseau/matériel) : E2E réel** — un lien public **par plateforme** (restent Reddit avec cookies et Snap, cf. phase 4). Vidéo de 2,3 Go (synthétique, 10 → 0 champs) et lot de 20 photos (20 → 0 chacune) validés le 2026-12-22 par le test de corpus. Les chemins d'erreur (URL invalide, lien non supporté, contenu supprimé) sont déjà couverts par `humanize_maps_known_failures`
 - [x] Build NSIS de production vert : `lavoir_1.0.0_x64-setup.exe` (78,2 Mio), `--doctor` release **4/4** (yt-dlp 2026.07.04, ffmpeg/ffprobe 8.1.2, exiftool 13.59), sidecars + `exiftool_files` bien à côté de l'exe release. Version passée de 0.1.0 à **1.0.0** (tauri.conf.json / package.json(+lock) / Cargo.toml(+lock)) le 2026-07-08 ; re-vérifiée verte (svelte-check 0/0, cargo test 10/10, doctor release 4/4)
 - [ ] **Reste (matériel) : installation réelle** de l'app packagée (double-clic sur l'installeur), sidecars OK en prod hors arbre de build, préchauffage exiftool au 1er run (déballage Perl), et l'audit ProcMon complet sur l'app installée
 - [x] Attendus Windows documentés dans le README : SmartScreen (app non signée), Defender qui flague parfois yt-dlp (faux positif PyInstaller connu)
 - [x] README court écrit (deux gestes, no-trace, build depuis les sources, attendus Windows, corpus)
-- [ ] **Reste : captures d'écran** du README (depuis l'app lancée — impossible à faire sans œil sur la fenêtre)
+- [x] Captures d'écran du README (`docs/`), prises dans l'app avec une photo aux métadonnées inventées
 
 ## Réserve (hors v1 — ne pas commencer)
 

@@ -11,6 +11,8 @@ usage personnel. macOS / Linux ne sont pas visés en v1.
 
 ## Deux gestes
 
+![L'écran Laver : une photo passée de 16 champs sensibles à 0](docs/laver.png)
+
 **Laver.** Dépose une photo ou une vidéo : lavoir montre ce qu'elle révèle —
 position GPS en clair, appareil, dates, logiciel, jusqu'à la vignette EXIF
 cachée qui peut précéder un recadrage — puis retire tout, **sans réencoder** et
@@ -25,6 +27,8 @@ lavage est vérifié : la copie est re-scannée et le diff avant/après est affi
   atomes de position QuickTime et les pistes de métadonnées Apple sont retirés.
 - Trois modes pour les images : tout retirer, GPS seulement, ou tout sauf la
   date de prise de vue.
+
+![L'écran Récupérer : un lien YouTube analysé, prêt à être téléchargé](docs/recuperer.png)
 
 **Récupérer.** Colle un lien public : lavoir sonde le média (titre, source,
 durée, qualité) puis le télécharge via yt-dlp. Le fichier brut **ne quitte
